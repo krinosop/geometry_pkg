@@ -1,0 +1,53 @@
+#!/usr/bin/env python
+"""
+Исполняемый скрипт для демонстрации пакета geometry_pkg.
+"""
+from geometry_pkg import (
+    Rectangle, Circle, Cube, Sphere,
+    convert_length, convert_area,
+    compare_shapes_by_area
+)
+
+
+def main():
+    print("=" * 60)
+    print("Демонстрация пакета geometry_pkg v1.0.0")
+    print("=" * 60)
+
+    print("\n1. Создаём фигуры:")
+    rect = Rectangle(5, 3, 'cm')
+    circle = Circle(4, 'cm')
+    cube = Cube(3, 'cm')
+    sphere = Sphere(4, 'cm')
+    print(f"   {rect}")
+    print(f"   {circle}")
+    print(f"   {cube}")
+    print(f"   {sphere}")
+
+    print("\n2. Рассчитываем площадь и объём:")
+    print(f"   Площадь прямоугольника: {rect.area():.2f} см²")
+    print(f"   Периметр прямоугольника: {rect.perimeter():.2f} см")
+    print(f"   Площадь круга: {circle.area():.2f} см²")
+    print(f"   Объём куба: {cube.volume():.2f} см³")
+    print(f"   Объём сферы: {sphere.volume():.2f} см³")
+
+    print("\n3. Сравниваем фигуры по площади:")
+    print(f"   {compare_shapes_by_area(rect, circle)}")
+    print(f"   {compare_shapes_by_area(cube, sphere)}")
+
+    print("\n4. Преобразуем единицы измерения:")
+    print(f"   100 см = {convert_length(100, 'cm', 'm')} м")
+    print(f"   1 км = {convert_length(1, 'km', 'm')} м")
+    print(f"   100 см² = {convert_area(100, 'cm', 'm')} м²")
+
+    print("\n5. Характеристики всех фигур:")
+    for shape in [rect, circle, cube, sphere]:
+        print(f"   {shape.display()}")
+
+    print("\n" + "=" * 60)
+    print("Демонстрация завершена!")
+    print("=" * 60)
+
+
+if __name__ == '__main__':
+    main()
