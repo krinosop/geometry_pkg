@@ -1,194 +1,269 @@
-#!/usr/bin/env python
 """
-Модуль для работы с двумерными фигурами.
-Содержит базовый класс Shape и его наследников: Rectangle, Circle.
+Модуль двумерных фигур пакета geometry_pkg.
+
+Содержит базовый класс Shape и 2D-фигуры Rectangle и Circle.
+Все фигуры используют инкапсуляцию через @property с валидацией.
 """
+
 from .constants import Constants
-import math
 
 
 class Shape:
     """
-    Базовый класс для представления двумерной фигуры.
+    Базовый класс геометрической фигуры.
 
-    Атрибуты:
-        _name: Название фигуры.
-        _units: Единицы измерения.
+    Хранит имя фигуры и единицы измерения. Методы area() и
+    perimeter() должны быть переопределены в наследниках.
+
+    Attributes:
+        name (str): имя фигуры.
+        _units (str): единицы измерения.
     """
 
     def __init__(self, name, units=None):
         """
-        Инициализирует объект Shape.
+        Инициализирует фигуру.
 
-        :param name: Название фигуры.
-        :param units: Единицы измерения (по умолчанию 'cm').
+        Args:
+            name (str): имя фигуры.
+            units (str, optional): единицы измерения. Если None,
+                берётся значение по умолчанию из Constants.
         """
-        self._name = name
-        self._units = units or Constants.default_units.value
-
-    @property
-    def name(self):
-        """Возвращает название фигуры."""
-        return self._name
+        self.name = name
+        self._units = units if units is not None else Constants.default_units.value
 
     @property
     def units(self):
-        """Возвращает единицы измерения."""
+        """
+        Возвращает единицы измерения фигуры.
+
+        Returns:
+            str: текущие единицы измерения.
+        """
         return self._units
 
     @units.setter
     def units(self, value):
         """
-        Устанавливает единицы измерения с проверкой.
+        Устанавливает единицы измерения с валидацией.
 
-        :param value: Единицы измерения.
-        :raises ValueError: Если единицы недопустимы.
+        Args:
+            value (str): новые единицы измерения.
+
+        Raises:
+            ValueError: если единицы не входят в допустимый список.
         """
-        if value.lower() not in Constants.valid_units.value:
-            raise ValueError(
-                f"Недопустимые единицы: {value}. "
-                f"Допустимые: {', '.join(Constants.valid_units.value)}"
-            )
-        self._units = value.lower()
+        if value not in Constants.valid_units.value:
+            raise ValueError(f"Недопустимые единицы: {value}")
+        self._units = value
 
     def area(self):
         """
         Возвращает площадь фигуры.
+
         Должен быть переопределён в наследниках.
+
+        Raises:
+            NotImplementedError: метод не реализован в базовом классе.
         """
-        raise NotImplementedError("Метод area() должен быть переопределён")
+        raise NotImplementedError
 
     def perimeter(self):
         """
-        Возвращает периметр фигуры.
+        Возвращает периметр (или аналог) фигуры.
+
         Должен быть переопределён в наследниках.
+
+        Raises:
+            NotImplementedError: метод не реализован в базовом классе.
         """
-        raise NotImplementedError("Метод perimeter() должен быть переопределён")
+        raise NotImplementedError
 
     def display(self):
         """
-        Отображает характеристики фигуры.
-        :return: Форматированная строка.
+        Возвращает строку с характеристиками фигуры.
+
+        Returns:
+            str: человекочитаемое описание фигуры.
         """
-        return (f"Фигура: {self._name} | "
-                f"Площадь: {self.area():.2f} {self._units}² | "
-                f"Периметр: {self.perimeter():.2f} {self._units}")
-
-    def __str__(self):
-        return self.display()
-
-    def __repr__(self):
-        return f"{self.__class__.__name__}(units='{self._units}')"
+        return self.__str__()
 
 
 class Rectangle(Shape):
     """
     Класс прямоугольника.
-    Наследует от Shape и добавляет ширину и высоту.
+
+    Наследует Shape. Хранит ширину и высоту с валидацией.
+
+    Attributes:
+        width (float): ширина.
+        height (float): высота.
     """
 
     def __init__(self, width, height, units=None):
         """
         Инициализирует прямоугольник.
 
-        :param width: Ширина.
-        :param height: Высота.
-        :param units: Единицы измерения.
-        :raises ValueError: Если стороны отрицательные.
+        Args:
+            width (float): ширина (положительное число).
+            height (float): высота (положительное число).
+            units (str, optional): единицы измерения.
         """
         super().__init__('Прямоугольник', units)
-        self._width = None
-        self._height = None
         self.width = width
         self.height = height
 
     @property
     def width(self):
+        """
+        Возвращает ширину прямоугольника.
+
+        Returns:
+            float: ширина.
+        """
         return self._width
 
     @width.setter
     def width(self, value):
-        try:
-            value = float(value)
-            if value <= 0:
-                raise ValueError(f"Ширина должна быть положительной: {value}")
-            self._width = value
-        except (ValueError, TypeError) as error:
-            raise ValueError(f"Неверная ширина: {value}") from error
+        """
+        Устанавливает ширину с валидацией.
+
+        Args:
+            value (float): новая ширина.
+
+        Raises:
+            ValueError: если ширина не число или меньше/равна нулю.
+        """
+        if not isinstance(value, (int, float)) or value <= 0:
+            raise ValueError("Ширина должна быть положительным числом")
+        self._width = float(value)
 
     @property
     def height(self):
+        """
+        Возвращает высоту прямоугольника.
+
+        Returns:
+            float: высота.
+        """
         return self._height
 
     @height.setter
     def height(self, value):
-        try:
-            value = float(value)
-            if value <= 0:
-                raise ValueError(f"Высота должна быть положительной: {value}")
-            self._height = value
-        except (ValueError, TypeError) as error:
-            raise ValueError(f"Неверная высота: {value}") from error
+        """
+        Устанавливает высоту с валидацией.
+
+        Args:
+            value (float): новая высота.
+
+        Raises:
+            ValueError: если высота не число или меньше/равна нулю.
+        """
+        if not isinstance(value, (int, float)) or value <= 0:
+            raise ValueError("Высота должна быть положительным числом")
+        self._height = float(value)
 
     def area(self):
-        """Площадь прямоугольника: width * height."""
-        return self._width * self._height
+        """
+        Возвращает площадь прямоугольника.
+
+        Returns:
+            float: площадь (width * height).
+        """
+        return self.width * self.height
 
     def perimeter(self):
-        """Периметр прямоугольника: 2 * (width + height)."""
-        return 2 * (self._width + self._height)
+        """
+        Возвращает периметр прямоугольника.
 
-    def display(self):
-        return (f"{self._name} ({self._width}x{self._height} {self._units}) | "
-                f"Площадь: {self.area():.2f} {self._units}² | "
-                f"Периметр: {self.perimeter():.2f} {self._units}")
+        Returns:
+            float: периметр (2 * (width + height)).
+        """
+        return 2 * (self.width + self.height)
+
+    def __str__(self):
+        """
+        Возвращает строковое представление прямоугольника.
+
+        Returns:
+            str: описание фигуры с размерами.
+        """
+        return (f"Прямоугольник ({self.width}x{self.height} {self.units}) "
+                f"| Площадь: {self.area():.2f} {self.units}² "
+                f"| Периметр: {self.perimeter():.2f} {self.units}")
 
 
 class Circle(Shape):
     """
     Класс круга.
-    Наследует от Shape и добавляет радиус.
+
+    Наследует Shape. Хранит радиус с валидацией.
+
+    Attributes:
+        radius (float): радиус.
     """
 
     def __init__(self, radius, units=None):
         """
         Инициализирует круг.
 
-        :param radius: Радиус.
-        :param units: Единицы измерения.
-        :raises ValueError: Если радиус отрицательный.
+        Args:
+            radius (float): радиус (положительное число).
+            units (str, optional): единицы измерения.
         """
         super().__init__('Круг', units)
-        self._radius = None
         self.radius = radius
 
     @property
     def radius(self):
+        """
+        Возвращает радиус круга.
+
+        Returns:
+            float: радиус.
+        """
         return self._radius
 
     @radius.setter
     def radius(self, value):
-        try:
-            value = float(value)
-            if value <= 0:
-                raise ValueError(f"Радиус должен быть положительным: {value}")
-            self._radius = value
-        except (ValueError, TypeError) as error:
-            raise ValueError(f"Неверный радиус: {value}") from error
+        """
+        Устанавливает радиус с валидацией.
+
+        Args:
+            value (float): новый радиус.
+
+        Raises:
+            ValueError: если радиус не число или меньше/равен нулю.
+        """
+        if not isinstance(value, (int, float)) or value <= 0:
+            raise ValueError("Радиус должен быть положительным числом")
+        self._radius = float(value)
 
     def area(self):
-        """Площадь круга: π * r²."""
-        return Constants.pi.value * self._radius ** 2
+        """
+        Возвращает площадь круга.
+
+        Returns:
+            float: площадь (pi * radius^2).
+        """
+        return Constants.pi.value * self.radius ** 2
 
     def perimeter(self):
-        """Длина окружности: 2 * π * r."""
-        return 2 * Constants.pi.value * self._radius
+        """
+        Возвращает длину окружности.
 
-    def display(self):
-        return (f"{self._name} (r={self._radius} {self._units}) | "
-                f"Площадь: {self.area():.2f} {self._units}² | "
-                f"Длина окружности: {self.perimeter():.2f} {self._units}")
+        Returns:
+            float: длина окружности (2 * pi * radius).
+        """
+        return 2 * Constants.pi.value * self.radius
 
+    def __str__(self):
+        """
+        Возвращает строковое представление круга.
 
-if __name__ == '__main__':
-    pass
+        Returns:
+            str: описание фигуры с радиусом.
+        """
+        return (f"Круг (r={self.radius} {self.units}) "
+                f"| Площадь: {self.area():.2f} {self.units}² "
+                f"| Длина окружности: {self.perimeter():.2f} {self.units}")

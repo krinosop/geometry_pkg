@@ -1,23 +1,27 @@
-#!/usr/bin/env python
 """
-Пакет geometry_pkg для работы с геометрическими фигурами.
-Поддерживает 2D и 3D фигуры, преобразование единиц и сравнение.
-"""
-from .constants import Constants
-from .shapes2d import Shape, Rectangle, Circle
-from .shapes3d import Cube, Sphere
-from .utils import (
-    convert_length, convert_area, convert_volume,
-    compare_shapes_by_area, shape_from_dict
-)
+Пакет geometry_pkg.
 
-__version__ = '1.0.0'
-__author__ = 'Your Name'
+Пакет для работы с геометрическими фигурами (2D и 3D).
+Предоставляет классы фигур, функции преобразования единиц
+и сравнения фигур по площади.
+"""
+
+from .constants import Constants
+from .shapes2d import *
+from .shapes3d import *
+from .utils import *
+
+__version__ = '0.0.1'
 
 __all__ = [
     'Constants',
-    'Shape', 'Rectangle', 'Circle',
-    'Cube', 'Sphere',
-    'convert_length', 'convert_area', 'convert_volume',
-    'compare_shapes_by_area', 'shape_from_dict',
+    'Shape',
+    'Rectangle',
+    'Circle',
+    'Cube',
+    'Sphere',
+    'convert_length',
+    'convert_area',
+    'convert_volume',
+    'compare_shapes_by_area',
 ]
